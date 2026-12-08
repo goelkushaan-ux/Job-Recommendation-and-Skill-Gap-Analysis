@@ -7,3 +7,7 @@ onet/
 adzuna/
 processed/*.pkl
 processed/archived/
+.ipynb_checkpoints/
+.env
+*.log
+.DS_Store
