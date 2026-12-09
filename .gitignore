@@ -11,3 +11,5 @@ processed/archived/
 .env
 *.log
 .DS_Store
+adzuna_backup/
+.vscode/

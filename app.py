@@ -15,13 +15,18 @@ st.set_page_config(page_title="IT Career Recommender (India)", page_icon="🧭",
 @st.cache_resource(show_spinner="Loading job-market data and fitting the model...")
 def load():
     d = pickle.load(open(Path(__file__).with_name("app_data.pkl"), "rb"))
-    return CareerRecommender(d["core"], d["market"], d["vocab"]), d["skill_freq"]
+    meta = {"built_on": d.get("built_on", "unknown"),
+            "n_live": d.get("n_live", 0),
+            "n_market": d.get("n_market", len(d["market"]))}
+    return CareerRecommender(d["core"], d["market"], d["vocab"]), d["skill_freq"], meta
 
-rec, skill_options = load()
+rec, skill_options, meta = load()
 
 st.title("🧭 IT Career Recommender for India")
-st.caption("Built from ~94,000 Indian job listings (2025). Tell us your skills - we suggest IT career families, "
-           "the skills you are missing for each, and an order to learn them in.")
+st.caption("Tell us your skills - we suggest IT career families, the skills you are missing for each, "
+           "and an order to learn them in.")
+st.caption(f"📅 Data last updated: {meta['built_on']} · {meta['n_market']:,} IT job postings "
+           f"({meta['n_live']:,} recent postings from Adzuna, rest from a 2025 snapshot)")
 
 left, right = st.columns([3, 2])
 with left:
@@ -75,9 +80,10 @@ if go:
 
 with st.expander("How this works and what it cannot do"):
     st.markdown("""
-- **Data:** a 2025 snapshot of Indian job listings (about 22,900 labelled by job title, plus about 10,700 more that a
-  skills-based detector found). It is a snapshot, not today's market.
-- **Model:** a logistic regression on skills. On companies it had never seen it put the right family first for **~80%** of
+- - **Data:** a 2025 snapshot of Indian job listings (about 22,900 labelled by job title, plus about 10,700 more that a
+  skills-based detector found), plus recent postings collected from the Adzuna API. For Adzuna postings, skills are
+  extracted from the description snippet, so they list fewer skills per job than the 2025 data.
+- **Model:** a logistic regression on skills.Evaluated on the 2025 snapshot: on companies it had never seen it put the right family first for **~80%** of
   listings and in its top three for **~94%** (skills only); the family labels themselves agree with a human reviewer ~85% of the time.
 - **Weak spots:** *IT Architect*, *Frontend / Web* and *IT Support* are the least reliable families. Roles like "Application Lead"
   hide their domain in the title, so skills matter more than titles.
