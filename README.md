@@ -1,96 +1,241 @@
+
 # 🧭 IT Career Recommender for India
 
-A skills-based career recommender and skill-gap analyser for the Indian IT job market.
-You enter your skills (paste resume text or pick from a list) and the app suggests:
+An ML-powered career recommendation and skill-gap analysis system built for the Indian IT job market.
 
-1. **Career families** that fit your profile, with a match probability
-2. **Missing skills** for each family, based on real listings similar to your profile
-3. **A learning order** for those skills, based on how often employers ask for them
+**🚀 Live Demo:** [Try the IT Career Recommender](https://job-recommendation-and-skill-gap-analysis-j3jxywdgclwqj2r9yx9v.streamlit.app/)
 
-Built from about 94,000 Indian job listings (2025 snapshot).
+**GitHub Repository:** [Job Recommendation and Skill Gap Analysis](https://github.com/goelkushaan-ux/Job-Recommendation-and-Skill-Gap-Analysis)
 
-> This is a research prototype, not career advice.
+## 📌 Overview
 
-## Features
+Choosing the right IT career path can be challenging, especially when job-market requirements keep changing.
 
-- Free-text skill extraction from resume text using a skills dictionary
-- Multi-select skill picker
-- **Match**: the model's probability that jobs with your skills belong to a career family
-- **Lift**: how much more likely the family is for you compared to a random listing (x10 means ten times more than random)
-- **Skills to learn**: taken from the 200 real listings most similar to your profile
+This project analyses a user's skills and recommends suitable IT career families based on patterns learned from real Indian IT job listings.
 
-## How it works
+It also identifies missing skills, suggests a learning order, and displays similar job postings to help users understand industry requirements.
 
-| Part | Details |
+Users can provide their skills through:
+- PDF resume upload
+- Manually pasted resume text
+- Manual skill selection
+
+## ✨ Features
+
+- **Resume PDF Upload:** Upload a text-based PDF resume and automatically extract its text using PyPDF.
+- **Resume Text Input:** Paste resume content or describe your technical skills manually.
+- **Skill Selection:** Select additional skills from the available skill list.
+- **Automatic Skill Extraction:** Extract relevant IT skills using a predefined skill vocabulary.
+- **Career Recommendations:** Predict the top 3 matching IT career families.
+- **Skill Gap Analysis:** Identify skills that are frequently required in similar job listings but are missing from the user's profile.
+- **Learning Roadmap:** Suggest a learning order based on skill prerequisites and market demand.
+- **Similar Job Listings:** Display real job postings that closely match the user's skills and recommended career family.
+
+> **Note:** Scanned/image-only PDFs are not supported yet because OCR is not implemented. Use a text-based PDF or paste the resume text instead.
+
+## 🧠 Machine Learning Approach
+
+The deployed application uses a skills-based career-family classification model.
+
+### Career Classification
+
+- **Feature Engineering:** Binary skill features extracted from job listings.
+- **Model:** Logistic Regression.
+- **Input:** User skills extracted from resume text or selected manually.
+- **Output:** Top 3 predicted IT career families.
+- **Evaluation:** Company-wise train-test split to reduce company-level data leakage.
+
+The model estimates how well a user's skills match patterns associated with different career families in the training data.
+
+### Skill Gap Recommendation
+
+The skill-gap module uses a personalised nearest-neighbour approach.
+
+1. Finds job listings similar to the user's current skill profile.
+2. Analyses the skills required by those listings.
+3. Identifies frequently requested skills missing from the user's profile.
+4. Suggests a learning order using prerequisite relationships and market demand.
+
+## 📊 Model Evaluation
+
+The career classification model was evaluated on a held-out test set using a company-wise 80/20 split.
+
+Listings belonging to the same company were kept within the same split to reduce company-level leakage.
+
+### Career Classification Results
+
+| Metric | Model S (Skills Only) |
+|---|---:|
+| Top-1 Accuracy | **79.5%** |
+| Top-3 Accuracy | **93.9%** |
+| Macro-F1 Score | **71.1%** |
+
+**Evaluation Dataset:**
+- Total listings: 21,256
+- Training listings: 17,799
+- Test listings: 3,457
+- Career families: 15
+
+### Experimental Model Comparison
+
+A second experimental model, Model D, uses both skills and job descriptions.
+
+| Metric | Model S (Skills Only) | Model D (Skills + Description) |
+|---|---:|---:|
+| Top-1 Accuracy | 79.5% | 82.3% |
+| Top-3 Accuracy | 93.9% | 96.0% |
+| Macro-F1 | 71.1% | 74.9% |
+
+Model D performs better in job-posting classification, but the deployed resume-based Streamlit application currently uses Model S because its primary input is a user's skills rather than a complete job description.
+
+### Skill Gap Evaluation
+
+The skill-gap recommender was evaluated by hiding 40% of the skills from held-out job listings and measuring how well the system recovered those hidden skills.
+
+| Recommendation Method | Mean Recall of Hidden Skills | Hit Rate |
+|---|---:|---:|
+| Personalised Nearest Neighbours (Top 8) | **35.0%** | **60.7%** |
+| Career-Family Skill Popularity | 23.8% | 46.4% |
+| Global Skill Popularity | 11.0% | 25.9% |
+
+The personalised nearest-neighbour approach outperformed both popularity-based baselines in this offline evaluation.
+
+These results measure hidden-skill recovery, not a human-rated assessment of every recommended skill.
+
+### Human Validation
+
+A sample of 120 job listings was manually reviewed to validate the title-based career-family labelling rules.
+
+- Human agreement: **85.0% (102 out of 120 listings)**.
+- This validates the initial title-based labelling process, not the classifier's overall prediction accuracy.
+
+## ⚙️ Technology Stack
+
+| Category | Technologies |
 |---|---|
-| Data | 2025 snapshot of Indian job listings: about 22,900 labelled by job title, plus about 10,700 more found by a skills-based IT detector. Extended with listings collected from the Adzuna API |
-| Model | Logistic regression on skill features (scikit-learn) |
-| Gap recommender | Cosine similarity to find the most similar real listings, then rank the skills you are missing |
-| App | Streamlit |
+| Programming Language | Python |
+| Data Processing | Pandas, NumPy |
+| Machine Learning | Scikit-learn |
+| Classification | Logistic Regression |
+| Recommendation | Nearest Neighbours |
+| Web Application | Streamlit |
+| PDF Processing | PyPDF |
+| Data Visualisation | Streamlit Charts |
+| Development | Jupyter Notebook, VS Code, Git, GitHub |
 
-### Results
+## 📁 Project Structure
 
-- On **companies the model had never seen**, the right family was ranked first for about **80%** of listings and in the top three for about **94%** (skills only).
-- Family labels agree with a human reviewer about **85%** of the time (102 of 120 checked listings).
-
-### Limitations
-
-- `IT Architect`, `Frontend / Web` and `IT Support` are the least reliable families.
-- Roles like "Application Lead" hide their domain in the title, so skills matter more than titles.
-- Interests and salary are not included yet.
-- The data is a 2025 snapshot, not today's market.
-
-## Project structure
-
-```
-app.py                      Streamlit app
-recommender.py              CareerRecommender class (model + skill gap + roadmap)
-career_utils.py             Skill extractor and helpers
-career_pipeline.py          Data cleaning and labelling pipeline
-export_app_data.py          Builds the small app_data.pkl used by the app
-adzuna_daily_collect.py     Collects new listings from the Adzuna API
-app_data.pkl                Small data file the app needs (about 5 MB)
-requirements.txt
-
-00_exploration_archive.ipynb   Early exploration
-01_data_pipeline.ipynb         Data pipeline
-02_models_and_evaluation.ipynb Models and evaluation
-processed/results/             Evaluation outputs (CSV / JSON)
+```text
+Job-Recommendation-and-Skill-Gap-Analysis/
+│
+├── app.py
+├── recommender.py
+├── career_utils.py
+├── career_pipeline.py
+├── export_app_data.py
+├── adzuna_daily_collect.py
+│
+├── app_data.pkl
+├── requirements.txt
+│
+├── 01_data_pipeline.ipynb
+├── 02_models_and_evaluation.ipynb
+│
+└── README.md
 ```
 
-## Run locally
+## 🚀 Run Locally
+
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/career-recommender.git
-cd career-recommender
+git clone https://github.com/goelkushaan-ux/Job-Recommendation-and-Skill-Gap-Analysis.git
 
+cd Job-Recommendation-and-Skill-Gap-Analysis
+```
+
+### 2. Create a virtual environment
+
+```bash
 python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# Mac/Linux:
-# source .venv/bin/activate
+```
 
-python -m pip install -r requirements.txt
+Activate it:
+
+**Windows**
+```bash
+.venv\Scripts\activate
+```
+
+**Linux / macOS**
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run the Streamlit application
+
+```bash
 streamlit run app.py
 ```
 
-Then open http://localhost:8501.
+The application will be available at:
 
-## Data not included in this repo
+```text
+http://localhost:8501
+```
 
-The large data files (raw dataset, processed job tables, O*NET files and Adzuna raw downloads) are not stored here because of GitHub's file size limit. The app only needs `app_data.pkl`, which is included.
+## 📂 Data Sources
 
-Data sources:
-- Indian Job Market Dataset 2025 (Excel)
-- [Adzuna API](https://developer.adzuna.com/) job listings
-- [O*NET](https://www.onetcenter.org/database.html) occupation data
+- Indian Job Market Dataset 2025
+- [Adzuna API](https://developer.adzuna.com/) for additional job listings.
+- [O*NET Database](https://www.onetcenter.org/database.html) for exploratory career-interest analysis.
 
-To use the Adzuna collector, set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` as environment variables. Never commit API keys.
+The current deployed recommendation system is primarily based on technical skills and job-market patterns. O*NET interest information is not currently used to rank career recommendations.
 
-## Tech stack
+Some raw datasets and intermediate files are not included in the repository. The Streamlit application uses the compact `app_data.pkl` data artifact.
 
-Python, pandas, NumPy, SciPy, scikit-learn, Streamlit
+To use the Adzuna collector, configure the following environment variables:
 
-## Author
+```text
+ADZUNA_APP_ID
+ADZUNA_APP_KEY
+```
 
-YOUR NAME - [GitHub](https://github.com/YOUR_USERNAME)
+Never commit API keys or other credentials.
+
+## ⚠️ Limitations
+
+- Resume skill extraction depends on the predefined skill vocabulary. Unusual skill names or missing terms may not be detected.
+- Scanned PDFs require OCR, which is not currently implemented.
+- Career-family recommendations depend on the quality and distribution of the available job-market data.
+- Classification performance varies across career families.
+- Skill-gap recommendations reflect patterns in available job listings and may not capture every individual's learning needs.
+- Match scores are model outputs, not calibrated probabilities of getting a job.
+- The system does not currently rank careers using salary expectations, personal interests, location preferences, or years of experience.
+- The dataset should not be considered a complete real-time representation of all IT vacancies in India.
+
+## 🔮 Future Improvements
+
+- OCR support for scanned resumes.
+- Expand the skill vocabulary and improve skill extraction.
+- Add more job-market data and regularly refresh listings.
+- Improve career-family classification for weaker classes.
+- Add explainability for career recommendations.
+- Incorporate salary, experience, location, and candidate preferences.
+- Evaluate skill-gap recommendations through human feedback.
+
+## 👨‍💻 Author
+
+**Kushaan Goel**
+
+- GitHub: [goelkushaan-ux](https://github.com/goelkushaan-ux)
+
+---
+
+⭐ If you find this project useful, consider giving it a star!
