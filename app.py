@@ -78,14 +78,4 @@ if go:
         with st.expander(f"Real {r['family']} listings closest to your skills"):
             st.dataframe(rec.similar_jobs(skills, r["family"]), hide_index=True)
 
-with st.expander("How this works and what it cannot do"):
-    st.markdown("""
-- - **Data:** a 2025 snapshot of Indian job listings (about 22,900 labelled by job title, plus about 10,700 more that a
-  skills-based detector found), plus recent postings collected from the Adzuna API. For Adzuna postings, skills are
-  extracted from the description snippet, so they list fewer skills per job than the 2025 data.
-- **Model:** a logistic regression on skills.Evaluated on the 2025 snapshot: on companies it had never seen it put the right family first for **~80%** of
-  listings and in its top three for **~94%** (skills only); the family labels themselves agree with a human reviewer ~85% of the time.
-- **Weak spots:** *IT Architect*, *Frontend / Web* and *IT Support* are the least reliable families. Roles like "Application Lead"
-  hide their domain in the title, so skills matter more than titles.
-- **Not included yet:** your interests and salary. This is a research prototype, not career advice.
-""")
+
